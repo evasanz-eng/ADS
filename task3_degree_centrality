@@ -38,11 +38,14 @@ for node, centrality in sorted_degree_centrality[:10]:
     print(f"{label}: {centrality:.4f}")
 
 # 5. Analysis of results:
-# Degree centrality allows us to identify the nodes with the greatest number of
-# connections relative to the number of possible connections.
-# Nodes with higher degree centrality are more highly connected within the network,
-# whereas nodes with lower values have fewer connections.
-# The top 10 nodes can therefore be used to identify the most highly connected
-# organisms within the network.
+# The average degree centrality is 0.0424, meaning that on average, nodes are connected
+# to approximately 4.24% of the other possible nodes in the network.
+# The maximum degree centrality is 0.2928, indicating that the most highly connected
+# organism is connected to approximately 29.28% of all other nodes.
+# The minimum degree centrality is 0.0007, showing that some organisms have very few
+# connections in comparison to the rest of the network.
+# The top 10 organisms have the highest degree centrality values, meaning they are
+# the most highly connected nodes in the network and may occupy more central positions.
+
 
 
