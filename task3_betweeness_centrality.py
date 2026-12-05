@@ -12,6 +12,8 @@ import matplotlib.pyplot as plt
 from networkx.algorithms import community
 from sklearn.metrics import normalized_mutual_info_score as nmi
 from sklearn.metrics import adjusted_rand_score as ari
+import numpy as np
+import matplotlib.pyplot as plt
 
 # We load graph and species labels
 G = nx.read_edgelist("SS-Butterfly_weights.tsv", delimiter="\t",
@@ -145,6 +147,36 @@ ax.set_ylabel("Betweenness")
 fig.tight_layout()
 fig.savefig("betweenness_by_species.png", dpi=200)
 
+# similar butterflies are placed closer together
+pos = nx.spring_layout(G, weight="weight", seed=42, k=0.15)
+
+# Node size = betweenness, colour = species
+sizes = [20 + 6000 * bc[n] for n in nodes]
+species_codes = pd.factorize(pd.Series(species))[0]
+
+# The graph has ~86k edges, so draw only a random sample of them
+edges = list(G.edges())
+rng = np.random.default_rng(42)
+idx = rng.choice(len(edges), size=5000, replace=False)
+sampled_edges = [edges[i] for i in idx]
+
+plt.figure(figsize=(9, 9))
+nx.draw_networkx_edges(G, pos, edgelist=sampled_edges, alpha=0.03, width=0.3)
+nx.draw_networkx_nodes(G, pos, nodelist=nodes, node_size=sizes,
+                       node_color=species_codes, cmap="tab10",
+                       alpha=0.85, linewidths=0)
+
+# Label the 10 butterflies with the highest betweenness
+top10 = df["node"].head(10).tolist()
+nx.draw_networkx_labels(G, pos, labels={n: n for n in top10}, font_size=7)
+
+plt.title("Butterfly network: size = betweenness, colour = species")
+plt.axis("off")
+plt.tight_layout()
+plt.savefig("betweenness_network.png", dpi=200)
+plt.show()
+
+
 
 # What we have obtain is that Louvain recovers the species well but some merge.
 # From the table, community 0 is mostly species 1, community 4 is species 2, community 6 is species 4, and community 1 is mostly species 8.
@@ -152,7 +184,7 @@ fig.savefig("betweenness_by_species.png", dpi=200)
 
 # All the top butterflies have a high degree (283 to 530) and between 77% and 91% of their neighbours belong to other species.
 
- Betweenness correlates with degree (Spearman 0.763) and with the fraction of neighbours from other species (0.786).
+# Betweenness correlates with degree (Spearman 0.763) and with the fraction of neighbours from other species (0.786).
 # So the butterflies with high betweenness are the ones connected to many individuals of other species, which makes them bridges between groups.
 # The values are low (maximum 0.017) because the network is dense (diameter 4), so few shortest paths depend on a single node. The ranking matters more than the absolute values.
 
