@@ -144,3 +144,33 @@ ax.set_title("Betweenness by species")
 ax.set_ylabel("Betweenness")
 fig.tight_layout()
 fig.savefig("betweenness_by_species.png", dpi=200)
+
+
+# What we have obtain is that Louvain recovers the species well but some merge.
+# From the table, community 0 is mostly species 1, community 4 is species 2, community 6 is species 4, and community 1 is mostly species 8.
+# The merges are: 3 and 7 (community 2), 5 and 10 (community 3), 6 and 9 (community 5).
+
+# All the top butterflies have a high degree (283 to 530) and between 77% and 91% of their neighbours belong to other species.
+
+ Betweenness correlates with degree (Spearman 0.763) and with the fraction of neighbours from other species (0.786).
+# So the butterflies with high betweenness are the ones connected to many individuals of other species, which makes them bridges between groups.
+# The values are low (maximum 0.017) because the network is dense (diameter 4), so few shortest paths depend on a single node. The ranking matters more than the absolute values.
+
+# Species 3 is the most bridging species: it has the highest mean betweenness (0.0020) and 11 of the top 5% nodes (41), even though it only has 61 butterflies.
+# The most important bridge is butterfly 234 (species 3, betweenness 0.0173), followed by 638 (species 8) and 64 (species 1).
+
+# Some top butterflies were placed by Louvain in the community of another species:
+# 234 and 235 (labelled species 3) are in the community of species 2, 571 (species 7) is in the community of species 1, and 64 (species 1) is in the community of species 8.
+# These are probably atypical individuals or butterflies that look like another species.
+
+# The species that Louvain merges (3 and 7, 5 and 10, 6 and 9) are probably the visually most similar, and the bridge butterflies lie between them.
+# This means these are the species that are hardest to tell apart visually.
+
+# Limitations: betweenness is correlated with degree, so part of the result is that highly connected butterflies lie on more paths.
+# The graph only contains the edges above the 75th percentile, so weak similarities are not represented.
+# The weighted version was not stable (it depended on how similarity is converted into distance), so we used the unweighted version.
+# The interpretation should be validated by looking at the images of the top butterflies (for example 234, 235, 571 and 64).
+
+# Conclusion: betweenness centrality identified a small set of butterflies that connect species groups in the similarity network.
+# These bridges are concentrated in species 3 and lie between the species that the communities merge, showing which species are hardest to distinguish visually.
+
