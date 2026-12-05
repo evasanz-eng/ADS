@@ -5,3 +5,4 @@ Community detection
 Mahnoor:
 Degree Centrality
 Mireia:
+Betweeness centrality
