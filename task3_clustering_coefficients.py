@@ -7,6 +7,17 @@ from example import G
 # CLUSTERING COEFFICIENT
 # ----------------------------------
 
+# The clustering coefficient measures if the neighbours a node is connected to are also connected between each other.
+#    The average clustering coefficient is calculated by averaging the local coefficients across all nodes in the network.
+#    The coefficient ranges between 0 and 1. A value of 0 indicates that none of a node's neighbours are connected to each other, whereas a value of 1 indicates that all its neighbours are interconnected.
+
+#  The objective of using this metric is to analyze the extent of local connectivity and determine if the network contains tightly interconnected groups.
+
+#  In this scenario, this represents wether some organisms of butterfly are all similar (connected) or it is less local.
+#    If the clustering coefficient is high, it shows a similar connectivity patterns between species, possibly emaning biological ressemblance.
+
+
+
 # Calculate the local clustering coefficient for each node
 clustering = nx.clustering(G, weight=None)
 
@@ -70,23 +81,44 @@ sorted_clustering = sorted(
 
 top_10 = sorted_clustering[:10]
 
-# Get node labels and coefficient values
-labels = [
-    str(G.nodes[node].get("label", node))
-    for node, coefficient in top_10
-]
+# Get unique IDs
+node_ids = [str(node) for node, coefficient in top_10]
+coefficients = [coefficient for node, coefficient in top_10]
 
-coefficients = [
-    coefficient
-    for node, coefficient in top_10
-]
+plt.figure(figsize=(9, 5))
 
-plt.figure(figsize=(10, 5))
-plt.bar(labels, coefficients, edgecolor="black")
+plt.barh(node_ids, coefficients, edgecolor="black")
 
-plt.xlabel("Node")
-plt.ylabel("Clustering coefficient")
+plt.xlabel("Clustering coefficient")
+plt.ylabel("Node ID")
 plt.title("Top 10 nodes by clustering coefficient")
-plt.xticks(rotation=45, ha="right")
+
+# Show highest value at the top
+plt.gca().invert_yaxis()
+
+plt.xlim(0, 1)
 plt.tight_layout()
 plt.show()
+
+#Clustering coefficient statistics
+#----------------------------------
+#Average clustering coefficient: 0.5954
+#Maximum clustering coefficient: 0.9303
+#Minimum clustering coefficient: 0.3728
+
+#Top 10 organisms by clustering coefficient
+#0.015727: 0.9303
+#0.034699: 0.9132
+#0.065361: 0.9034
+#0.436401: 0.8899
+#0.509266: 0.8820
+#0.174339: 0.8510
+#0.082452: 0.8468
+#0.300119: 0.8454
+#0.854803: 0.8390
+#0.076795: 0.8369
+
+# Analysis of results:
+# On average, the neighbours are highly connected with each other, instead of having isolated neighbours. 
+# The range between highest and lowest clustering coefficient is relatively low, which indicated that most nodes (organisms) have the same pattern of connectivity.
+# We don't expect to find a few highly clustered organisms but rather a uniform network.  
