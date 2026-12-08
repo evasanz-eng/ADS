@@ -1,51 +1,133 @@
-#### DEGREE CENTRALITY ####
 
-# 1. Degree centrality measures how many connections a node has relative to the maximum
-#    number of connections it could have in the network.
-#    In an undirected graph, this is calculated by dividing the node's degree by
-#    the total number of nodes minus one.
-#    The coefficient ranges between 0 and 1.
+import networkx as nx
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
 
-# 2. The objective of using this metric is to identify the most highly connected nodes
-#    within the network and determine which nodes occupy more central positions.
+weights_file = r"C:\Users\Usuario\Desktop\ADS\ADS Project\SS-Butterfly_weights.tsv\SS-Butterfly_weights.tsv"
+labels_file = r"C:\Users\Usuario\Desktop\ADS\ADS Project\SS-Butterfly_labels.tsv\SS-Butterfly_labels.tsv"
 
-# 3. In this scenario, this could help identify butterfly species that are more highly
-#    connected to other species in the network, potentially reflecting greater similarity
-#    in the relationships represented by the edges.
+if not os.path.isfile(weights_file):
+    raise FileNotFoundError("The weights file was not found. Check its location.")
 
-# 4.
-# Calculate degree centrality for each node
+if not os.path.isfile(labels_file):
+    raise FileNotFoundError("The labels file was not found. Check its location.")
+
+G = nx.read_edgelist(
+    weights_file,
+    delimiter="\t",
+    nodetype=str,
+    data=(("weight", float),)
+)
+
+labels = pd.read_csv(
+    labels_file,
+    sep="\t",
+    header=None,
+    names=["node", "label"],
+    dtype=str
+)
+
+nx.set_node_attributes(
+    G,
+    dict(zip(labels["node"], labels["label"])),
+    "label"
+)
+
+
+#### TASK 3: DEGREE CENTRALITY ####
+
+# 1. Explain the metric
+# Degree centrality measures how many connections each node has.
+# It is calculated by dividing the number of connections of a node
+# by the maximum possible number of connections in the network.
+# Its values range from 0 to 1.
+
+# 2. Objective and computational characteristics
+# The objective is to identify the most connected butterfly images.
+# It is a simple and computationally efficient metric.
+# Its calculation has a time complexity of O(V + E), where V is
+# the number of nodes and E is the number of edges.
+# It is important to note that degree centrality counts connections
+# and does not consider the weights of the edges.
+
+# 3. Why did we choose this metric?
+# We chose degree centrality because our network represents visual
+# similarities between butterfly images.
+# This metric allows us to identify which images are connected
+# to the largest number of other butterflies.
+# It is useful for understanding which individuals share visual
+# characteristics with many other images in the network.
+
+
+# 4. Apply the metric to the dataset
+
 degree_centrality = nx.degree_centrality(G)
 
-# Calculate degree centrality statistics
-print("Degree centrality statistics")
-print("----------------------------------")
-print(f"Average degree centrality: {sum(degree_centrality.values())/len(degree_centrality):.4f}")
-print(f"Maximum degree centrality: {max(degree_centrality.values()):.4f}")
-print(f"Minimum degree centrality: {min(degree_centrality.values()):.4f}")
+average = sum(degree_centrality.values()) / len(degree_centrality)
+maximum = max(degree_centrality.values())
+minimum = min(degree_centrality.values())
 
-# Sort nodes by degree centrality
 sorted_degree_centrality = sorted(
     degree_centrality.items(),
     key=lambda x: x[1],
     reverse=True
 )
 
-print("\nTop 10 organisms by degree centrality")
 
-for node, centrality in sorted_degree_centrality[:10]:
-    label = G.nodes[node].get("label", node)
-    print(f"{label}: {centrality:.4f}")
+# 5. Interpret the results
+# The network contains 832 nodes and 86,528 edges.
+# The average degree centrality is 0.2503.
+# The maximum degree centrality is 0.6378.
+# The minimum degree centrality is 0.0397.
+#
+# The top 10 butterflies belong to species 3, 5, 7, 9 and 10.
+# Species 3 and 5 appear three times each, species 7 appears twice,
+# and species 9 and 10 appear once each.
+#
+# From a graph perspective, these nodes have more connections
+# than most other nodes in the network.
+# From a biological perspective, these images share visual
+# similarities with a larger number of other butterfly images.
+# However, this does not mean that these species are more important,
+# only that these particular images have more connections.
 
-# 5. Analysis of results:
-# The average degree centrality is 0.0424, meaning that on average, nodes are connected
-# to approximately 4.24% of the other possible nodes in the network.
-# The maximum degree centrality is 0.2928, indicating that the most highly connected
-# organism is connected to approximately 29.28% of all other nodes.
-# The minimum degree centrality is 0.0007, showing that some organisms have very few
-# connections in comparison to the rest of the network.
-# The top 10 organisms have the highest degree centrality values, meaning they are
-# the most highly connected nodes in the network and may occupy more central positions.
+
+# FIGURE 1: DEGREE DISTRIBUTION
+
+degrees = [d for node, d in G.degree()]
+
+plt.figure(figsize=(9, 6))
+plt.hist(degrees, bins=30, edgecolor="black")
+
+plt.xlabel("Degree")
+plt.ylabel("Number of butterflies")
+plt.title("Figure 1. Degree Distribution")
+
+plt.tight_layout()
+plt.savefig("Figure_1_Degree_Distribution.png", dpi=300)
+plt.show()
 
 
+# FIGURE 2: TOP 10 BUTTERFLIES
+
+top10 = sorted_degree_centrality[:10]
+
+names = [
+    node + " (" + G.nodes[node].get("label", "Unknown") + ")"
+    for node, centrality in top10
+]
+
+values = [centrality for node, centrality in top10]
+
+plt.figure(figsize=(11, 7))
+plt.barh(names[::-1], values[::-1], edgecolor="black")
+
+plt.xlabel("Degree Centrality")
+plt.ylabel("Butterfly")
+plt.title("Figure 2. Top 10 Butterflies by Degree Centrality")
+
+plt.tight_layout()
+plt.savefig("Figure_2_Top_10_Degree_Centrality.png", dpi=300)
+plt.show()
 
