@@ -8,9 +8,9 @@ Task 1: Understand the Biological Network (Joint Work)
 • The biological significance of the relationships represented in the network
 
 
-The biological problem presented by the network is to visually discrimiate between butterfly species. The ntwork captures how visually similar individuals are and whether that similarity reflects species aspects. 
-It is a organism-to-organism graph. There are 10 different species of butterflies in the graph. 
-Nodes represent buterflies and edges is the visual similarities between them. 
+The biological problem presented by the network is to visually discriminate between butterfly species. The network captures how visually similar individuals are and whether that similarity reflects species aspects. 
+It is an organism-to-organism graph. There are 10 different species of butterflies in the graph. 
+Nodes represent buterflies and edges are the visual similarities between them. 
 This is calculated by the information extracted from the Leeds butterfly fine-grained species image dataset. 
 Network statistics are calculated on edges with weights above the 75-th percentile.
 The graph is undirected and is weighted.
