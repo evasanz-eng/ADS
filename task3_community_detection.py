@@ -55,3 +55,49 @@ Communities 1, 2 and 5 map a single dominant species: 1, 2, 4 respectively; show
 Communities 3, 6 and 7 are large blended groups, most likely of visually similar species that share strong image similarity links
 Community 4 is a more diffuse group, mainly species 8 with a lot of other smaller counts of different spefcies
 '''
+
+# PLOT 1: COMMUNITY SIZES BAR CHART
+
+comm_sizes = labels_df["Community"].value_counts().sort_index()
+
+plt.figure(figsize=(8, 5))
+plt.bar(
+    [f"C{c}" for c in comm_sizes.index], comm_sizes.values, edgecolor="black"
+)
+plt.xlabel("Detected Community")
+plt.ylabel("Number of nodes")
+plt.title(f"Community sizes (Louvain, modularity = {score:.4f})")
+plt.tight_layout()
+plt.savefig(DOWNLOADS_DIR / "louvain_community_sizes.png", dpi=300)
+plt.show()
+
+# PLOT 2: SPECIES VS COMMUNITY HEATMAP
+
+ct = pd.crosstab(labels_df["Community"], labels_df["Species"]).sort_index()
+
+plt.figure(figsize=(9, 5.5))
+plt.imshow(ct.values, aspect="auto")
+plt.colorbar(label="Number of nodes")
+plt.xticks(range(len(ct.columns)), [f"Sp {s}" for s in ct.columns])
+plt.yticks(range(len(ct.index)), [f"Community {c}" for c in ct.index])
+
+for i in range(ct.shape[0]):
+  for j in range(ct.shape[1]):
+    val = ct.values[i, j]
+    if val > 0:
+      plt.text(
+          j,
+          i,
+          str(val),
+          ha="center",
+          va="center",
+          color="white" if val > ct.values.max() * 0.45 else "black",
+          fontsize=8,
+      )
+
+plt.xlabel("Species")
+plt.ylabel("Detected Community")
+plt.title("Species composition across Louvain communities")
+plt.tight_layout()
+plt.savefig(DOWNLOADS_DIR / "louvain_species_heatmap.png", dpi=300)
+plt.show()
