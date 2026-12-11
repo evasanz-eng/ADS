@@ -70,3 +70,71 @@ print(f"Community sizes: {sorted((len(c) for c in comms), reverse=True)}")
 # Number of communities: 7
 # Modularity: 0.4365
 # Community sizes: [172, 170, 160, 92, 84, 83, 71]
+
+###
+# Create species-level graph
+S = nx.Graph()
+
+S.add_nodes_from(species_values)
+
+# Count connections between different species
+for u, v in G_filtered.edges():
+
+    s1 = species[u]
+    s2 = species[v]
+
+    if s1 != s2:
+
+        if S.has_edge(s1, s2):
+            S[s1][s2]["weight"] += 1
+
+        else:
+            S.add_edge(s1, s2, weight=1)
+
+# Calculate layout
+pos_species = nx.spring_layout(
+    S,
+    seed=42,
+    weight="weight",
+    k=1.2,
+    iterations=300
+)
+
+plt.figure(figsize=(12, 9))
+
+# Draw connections
+nx.draw_networkx_edges(
+    S,
+    pos_species,
+    width=[
+        0.5 + S[u][v]["weight"] / max(
+            d["weight"] for _, _, d in S.edges(data=True)
+        ) * 5
+        for u, v in S.edges()
+    ],
+    alpha=0.6,
+    edge_color="gray"
+)
+
+# Draw species
+nx.draw_networkx_nodes(
+    S,
+    pos_species,
+    node_color=[color_dict[s] for s in S.nodes()],
+    node_size=1200
+)
+
+nx.draw_networkx_labels(
+    S,
+    pos_species,
+    font_size=10
+)
+
+plt.title("Similarity Connections Between Butterfly Species")
+plt.axis("off")
+
+plt.savefig("Figure_C_Species_Connections.png",
+            dpi=300, bbox_inches="tight")
+plt.show()
+
+###
